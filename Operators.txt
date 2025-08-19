@@ -1,0 +1,90 @@
+1.Operators
+$eq / $ne --> equal / not equal
+$lt / $gt --> less than / greater than
+$lte / $gte --> less than/greater than or equal
+$in / $nin --> inside array / not inside array
+
+EX:
+  db.students.find({age:{$in:[5,11,19]}}) --> This will return all documents where age is either 5, 11, or 19.
+  db.students.find({age:{$nin :[5,11,19]}}) --> This will return all documents where age is NOT 5, 11, or 19.
+  
+
+2.Operators
+$inc --> It is used to increase or decrease the value of a numeric field.
+$max --> Updates the field only if the specified value is greater than the current value.
+$min --> Updates the field only if the specified value is less than the current value.
+$mul --> It multiplies the value of a field by a specified number.
+$unset --> Used to remove a field from a document.
+$rename --> Used to rename a field in a document.
+Upsert --> Update + Insert.If the document that matches the filter exists → it will be updated.If no document matches → a new document is inserted with the update values.
+EX:
+    db.students.updateMany({},{$inc:{age:10}}) --> Increase age by 10
+    db.students.updateMany({},{$inc:{age:-10}}) --> Decrease salary by 10
+    db.students.updateOne({ name: "Sita" },{ $max: { marks: 90 } }) --> If Sita’s marks = 85 → it becomes 90.If Sita’s marks = 95 → no change. 
+    db.students.updateOne({ name: "Ramesh" },{ $min: { age: 18 } }) --> If Ramesh’s age = 20 → it becomes 18.If Ramesh’s age = 15 → no change (since 15 is already smaller).
+    db.students.updateOne({ name: "Ramesh" },{ $mul: { salary: 2 } }) --> If salary = 20000 → it becomes 40000.
+    db.students.updateOne({ name: "Ramesh" },{ $unset: { salary: 2 } }) --> If salary = 20000 → it becomes 40000.
+    db.students.updateOne({ name: "Sita" },{ $unset: { age: "" } }) --> Removes the age field from Sita’s document.
+    db.students.updateOne({ name: "Sita" },{ $rename: { "age": "years" } }) --> Field age will be renamed to years.
+    db.students.updateOne({ name: "Sita" },{ $set: { age: 25 } },{ upsert: true }) --> If Sita exists → updates her age to 25. If Sita does not exist → inserts a new document
+
+
+Array Operators
+$all --> Matches arrays that contain all the specified elements (order does not matter)
+$size --> Used to check the length of an array field.
+$elemMatch --> Used to match at least one element inside an array that satisfies multiple conditions at the same time.
+$push --> Adds a value to an array field.
+$pop --> Removes the first or last element from an array.Use -1 for first, 1 for last.
+$pull --> Removes all instances of a value from an array.
+$addToSet --> Adds a value only if it does not already exist (avoids duplicates).
+EX:
+  db.students.find({ tags: { $all: ["music", "dance"] } }) --> This will return all documents which has tags music and dance
+  db.students.find({ skills: { $size: 3 } }) --> It only works with exact size (you can’t do $size > 3 directly).
+  db.students.find({ $expr: { $gt: [ { $size: "$skills" }, 3 ] } }) --> Finds students with more than 3 skills.
+  db.students.find({experience: {$elemMatch: { company: "Amazon", experience: { $gt: 3 } }}}) --> $elemMatch ensures that both conditions apply to the same element in the array.
+  db.students.updateOne({ name: "Ram" },{ $push: { subjects: "Math" } })
+  db.students.updateOne({ name: "Ram" },{ $pop: { subjects: 1 } })
+  db.students.updateOne({ name: "Ram" },{ $pull: { subjects: "Math" } })
+  db.students.updateOne({ name: "Ram" },{ $addToSet: { subjects: "Math" } })
+
+
+
+Logical Operators
+$or → At least one true
+$and → All must be true
+$nor → None should be true
+$not → Negates a condition
+EX:
+  db.students.find({$or: [{ age: 18 }, { name: "Paras" }]})
+  db.students.find({$and: [{ age: { $gte: 18 } }, { city: "Bhopal" }]}) 
+  db.students.find({$nor: [{ age: 18 }, { name: "Paras" }]})
+  db.students.find({age: { $not: { $gte: 18 } }})
+
+
+Element Query Operators
+$exists --> Checks whether a field exists in the document.
+&type --> Checks if a field is of a specific BSON data type.
+EX:
+  db.students.find({ age: { $exists: true } }) --> returns documents where "age" field exists
+  db.students.find({ name: { $type: "string" } }) --> finds documents where "name" is string
+
+
+Evaluation Query Operators
+$expr --> Allows the use of aggregation expressions in query language.
+$mod --> Performs modulo operation on a field’s value.
+$regex --> Matches documents using regular expressions (pattern matching).
+$text --> Performs text search on fields with a text index.
+EX:
+  db.students.find({ $expr: { $gt: ["$age", "$marks"] } }) --> Finds documents where age > marks
+  db.students.find({ roll: { $mod: [2, 0] } }) --> Finds students where roll number is divisible by 2
+  db.students.find({ name: { $regex: "^P", $options: "i" } }) --> Finds names starting with "P" (case-insensitive)
+  db.students.createIndex({ name: "text" })
+  db.students.find({ $text: { $search: "Paras" } }) --> Finds docs where "name" contains word "Paras"
+
+
+Sorting
+db.students.find().sort({ age: 1 }) --> Sort students by age (ascending)
+db.students.find().sort({ age: -1 }) --> Sort students by age (descending)
+db.students.find().sort({ age: 1, name: -1 }) --> Sort by multiple fields.If two documents have the same value in the first field, MongoDB sorts them by the second field.
+
+

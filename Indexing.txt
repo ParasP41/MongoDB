@@ -1,0 +1,40 @@
+Indexing in MongoDB
+Indexing is a way to improve query performance by creating a sorted data structure (like B-Tree) on a specific field. It allows MongoDB to quickly locate documents instead of scanning the whole collection. Missing fields are stored as null in the index
+Without an index, MongoDB scans the entire collection (called COLLSCAN). With an index, it only looks at the indexed values (IXSCAN), which is much faster.
+If you create the index at the field like age than we can only use the IXSCAN for the indexed field other field use the COLLSCAN scanning 
+
+
+Single Field Index
+db.teachers.createIndex({age:1}) --> To create the index (1,Sort in assending)
+db.teachers.createIndex({age:-1}) --> To create the index (-1,Sort in descending)
+db.teachers.getIndexes() --> To see the indexed field
+db.teachers.dropIndex('age_1') --> To drop the index
+
+
+Compound Indexing
+db.teachers.createIndex({age:1,gender:1}) --> create the index at the age and the gender.
+
+
+Multi-Key Index --> This type of index can be created on an array field
+db.users.createIndex({ tags: 1 }) --> In this tags is an array
+
+
+Text Index --> very usefull like a in google search engine
+db.articles.createIndex({ content: "text" }) --> you can search in the content field.
+db.articles.createIndex({ title: "text", content: "text" }) --> You can have only one text index per collection, but it can include multiple fields.
+db.articles.find({ $text: { $search: "mongodb indexing" } }) --> Finds docs where content or title contains mongodb OR indexing.
+
+
+
+db.teachers.createIndex({ age: 1 },{ partialFilterExpression: { age: { $lte: 22 } } }) --> It creates an ascending index on the age field.But it only includes documents where age ≤ 22.So MongoDB won’t waste space indexing teachers older than 22.
+db.sessions.createIndex({ createdAt: 1 },{ expireAfterSeconds: 60 }) --> Expire documents 60 seconds after creation
+
+
+
+Winning Plan
+When you run a query, MongoDB might have multiple ways (plans) to answer it:
+Use an index
+Use another index
+Do a full collection scan
+MongoDB’s Query Planner checks all possible plans and picks the best one (the most efficient).
+That chosen method is called the Winning Plan.

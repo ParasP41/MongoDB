@@ -1,0 +1,102 @@
+Mongoshell DIR-->c:\Users\DELL\AppData\Local\Programs\mongosh
+
+
+CMD Commands
+net stop mongodb --> This will stop the MongoDB server in the system
+net start mongodb --> This will start the MongoDB server in the system   
+
+
+MongoShell Commands
+Connection String --> mongodb://localhost:27017/
+show dbs --> Show all the Databases     
+show collections --> show all the collections
+use "Name of the Databases" --> To Create the Databases and switch to the Databases
+.explain() --> This will give you the detail data of the query execution
+Capped collection -->A capped collection is a fixed-size collection in MongoDB that works like a circular queue. When it reaches its maximum size, it automatically overwrites the oldest documents with new ones.
+    db.createCollection("logs", {
+      capped: true,
+      size: 10000,  // size in bytes (mandatory)
+      max: 1000     // optional: max number of documents
+    })
+
+
+
+CRUD Operations
+db.students.find() --> This returns the cursor (pointer) on which we can use different methods. 
+The find() method does not return all documents at once; it returns them in batches (default 20 in the shell) along with the cursor.
+    like --> .forEach((x)=>{printjson(x)})
+    like --> .count()  // Deprecated, use countDocuments() instead
+    like --> .limit(2)
+db.students.find({hobbies:'cooking'}) --> This will give all documents which have hobbies:"cooking" (hobbies is an array)
+db.students.find({hobbies:'cooking'}).count() --> This will give the number of documents which have hobbies:"cooking" (hobbies is an array) 
+// Note: .count() is deprecated in newer MongoDB versions, use countDocuments()
+db.students.find({"idCards.hasPanCard":false}) --> To find nested document fields we use "key.key" in double or single quotes
+db.students.findOne() --> This is a method that does not return a cursor; it just returns one document
+db.students.find({name:"Paras"}) --> This gives all documents inside the students collection which match the condition name:"Paras"
+db.students.findOne({name:"Paras"}) --> This gives the first document inside the students collection which matches the condition name:"Paras"
+db.students.find({age:{$lt:12}}) --> This will return documents which have age less than 12
+db.students.find({age:{$lte:12}}) --> This will return documents which have age less than or equal to 12
+db.students.find({age:{$gt:12}}) --> This will return documents which have age greater than 12
+db.students.find({age:{$gte:12}}) --> This will return documents which have age greater than or equal to 12
+db.students.find({age:{$gte:19,$lte:27}}) --> This will return documents which have age greater than or equal to 19 and less than or equal to 27
+db.students.find({age:{$gt:19,$lt:27}}) --> This will return documents which have age greater than 19 and less than 27 (exclusive)
+db.students.find().toArray() --> This will return an array of all documents
+db.students.find({}, { name: 1, _id: 0 }) --> Returns only the "name" field from all documents and excludes the "_id" field
+
+
+
+db.students.insert() --> This exists but is old and not recommended to use (deprecated)
+db.students.insertOne({}) --> This is used to insert one document (JSON) inside the database
+db.students.insertMany([{}, {}]) --> This is used to insert one or more than one document (JSON) inside the database
+
+
+db.students.updateOne({ name: "Paras" },{ $set: { age: 20 } }) --> Updates the first document matching the condition where name is "Paras" and sets age to 20
+db.students.updateMany({ hobbies: "cooking" },{ $set: { hasCookingSkill: true } }) --> Updates all documents where hobbies contains "cooking" and adds/updates hasCookingSkill to true
+db.students.updateMany({ age: { $gt: 18, $lt: 20 } },{ $set: { isMinor: true } }) --> Adds/updates isMinor: true in all documents where age is greater than 18 and less than 20
+db.students.updateOne({ name: "Paras" },{ $set: { idCards: { hasPanCard: false, hasAadharCard: true } } }) --> Updates the document where name is "Paras" and sets idCards object.(⚠ $set replaces the whole idCards object if it exists)
+db.students.updateMany({},{ $set: { hobbies: ["Anime", "cooking"] } }) --> Updates all documents and sets the hobbies array to ["Anime", "cooking"] for each
+
+
+db.students.deleteOne({ name: "Paras" }) --> Deletes the first document that matches the condition where name is "Paras"
+db.students.deleteMany({ hobbies: "cooking" }) --> Deletes all documents where hobbies contains "cooking"
+db.students.deleteMany({}) --> Deletes all documents inside the collection (⚠ use carefully)
+db.products.drop() --> Deletes the products collection only from the current database.
+db.dropDatabase() --> Deletes the entire current database, including all collections inside it.
+db.createCollection("NonFiction") --> It will just create the collection
+
+
+db.students.replaceOne({ name: "Paras" },{ name: "Paras Vishwakarma", age: 21}) --> It will overwrites the entire document. First find the document with name paras then replce entire with next field
+
+
+DataTypes
+db.companyData.insertOne({
+    name: "Anazom",
+    isFunded: true,
+    funding: 7639874380756438765487,
+    employees: [
+        { name: "vipul", age: 88 },
+        { name: "amit", age: 87 }
+    ],
+    foundedOn: new Date(),
+    foundOnTimestramp: new Timestamp()
+})
+name --> String, stores the company name.
+isFunded --> Boolean, represents whether the company has funding.
+funding --> Number/Decimal128, stores a very large numeric value.
+employees --> Array of objects, each containing name (String) and age (Number).
+foundedOn --> Date object, represents the founding date.
+foundOnTimestramp --> Timestamp object, used for exact time tracking or events.
+typeof db.companyData.findOne().name --> typeof is used to find the type of data
+
+
+insertMany Options
+db.students.insertMany(
+  [
+    { _id: 1, name: "Paras" },
+    { _id: 2, name: "Amit" },
+    { _id: 1, name: "Riya" } // duplicate _id
+  ],
+  { ordered: false }
+) --> It skips the ones with errors, but continues with the rest. But if ordered is true (By default) it will not insert the element after the error
+
+

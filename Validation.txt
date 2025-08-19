@@ -1,0 +1,69 @@
+db.createCollection("NonFiction", {
+  validator: {
+    $jsonSchema: {
+      required: ['name', 'price'],
+      properties: {
+        name: {
+          bsonType: "string",
+          description: "must be a string and required"
+        },
+        price: {
+          bsonType: "number",
+          description: "must be a number and required"
+        }
+      }
+    }
+  },
+  validationAction: "error"
+}) --> 
+Creates collection NonFiction.
+Requires name (string) and price (number).
+If invalid document is inserted --> MongoDB throws an error.
+
+
+db.runCommand({
+  collMod: "NonFiction",
+  validator: {
+    $jsonSchema: {
+      required: ['name', 'price', 'author'],
+      properties: {
+        name: {
+          bsonType: "string",
+          description: "must be a string and required"
+        },
+        price: {
+          bsonType: "number",
+          description: "must be a number and required"
+        },
+        author: {
+          bsonType: "array",
+          description: "must be an array of objects and required",
+          items: {
+            bsonType: "object",
+            required: ['name', 'email'],
+            properties: {
+              name: { bsonType: "string" },
+              email: { bsonType: "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  validationAction: "error"
+}) --> 
+Updates schema of NonFiction.
+Now requires 3 fields: name, price, and author.
+author must be an array of objects, each having:
+name (string)
+email (string)
+
+
+validator: Defines the schema rules.
+$jsonSchema: Used for JSON-style validation.
+required: Ensures specified fields must exist.
+bsonType: Specifies allowed data type (string, number, array, object, etc.).
+validationAction:
+"error" → rejects invalid documents.
+"warn" → allows insert/update but logs a warning.
+collMod: Modifies an existing collection schema.
